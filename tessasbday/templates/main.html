@@ -1,0 +1,560 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bad+Script&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+            script: ['Bad Script', 'cursive'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 300px;
+      height: 380px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    .envelope-float {
+      animation: envelopeFloat 2.5s ease-in-out infinite;
+    }
+
+    .envelope-opened {
+      animation: envelopeOpen 0.55s ease forwards;
+    }
+
+    .modal-show {
+      animation: modalFadeIn 0.25s ease forwards;
+    }
+
+    .modal-card-show {
+      animation: modalCardPop 0.35s ease forwards;
+    }
+
+    @keyframes envelopeFloat {
+      0%, 100% {
+        transform: translateY(0) rotate(-4deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(-4deg);
+      }
+    }
+
+    @keyframes envelopeOpen {
+      0% {
+        transform: scale(1) rotate(-4deg);
+        opacity: 1;
+      }
+      60% {
+        transform: scale(1.08) rotate(1deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0.85) rotate(-8deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes modalCardPop {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-neutral-100 font-poppins">
+  <main class="relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-hidden bg-[#F0F0F0] text-[#111827]">
+
+    <!-- Background Decorations -->
+    <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      <div class="absolute -left-24 top-10 h-[240px] w-[240px] rounded-full bg-[#BDD8EB]/40 blur-[100px]"></div>
+      <div class="absolute -right-24 top-[280px] h-[220px] w-[220px] rounded-full bg-[#DB682A]/20 blur-[100px]"></div>
+      <div class="absolute left-1/2 top-[700px] h-[280px] w-[280px] -translate-x-1/2 rounded-full bg-[#BDD8EB]/30 blur-[120px]"></div>
+      <div class="absolute -left-24 top-[1300px] h-[240px] w-[240px] rounded-full bg-[#DB682A]/15 blur-[110px]"></div>
+      <div class="absolute -right-20 top-[1900px] h-[260px] w-[260px] rounded-full bg-[#BDD8EB]/30 blur-[120px]"></div>
+      <div class="absolute left-0 top-[2500px] h-[220px] w-[220px] rounded-full bg-[#DB682A]/15 blur-[100px]"></div>
+      <div class="absolute right-0 bottom-20 h-[240px] w-[240px] rounded-full bg-[#BDD8EB]/30 blur-[120px]"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10">
+      <!-- FOOTER -->
+      <footer class="flex items-end justify-between border-t border-black/5 bg-white/50 px-6 py-4 backdrop-blur-sm">
+        <p class="font-script text-[24px] text-black">
+          tessa's bday
+        </p>
+
+        <p class="text-right text-[12px] leading-tight text-neutral-400">
+          made w/ love by:<br>
+          <span class="text-[14px] font-semibold text-neutral-700">
+            Ur Dearest Boyfie
+          </span>
+        </p>
+      </footer>
+
+      <!-- LETTER -->
+      <section class="px-6 pt-16 text-center">
+        <h1 class="font-script text-[36px] text-[#14213D]">
+          A Letter For You
+        </h1>
+
+        <button id="openEnvelope" class="mt-10">
+          <img
+            id="envelopeImage"
+            src="{% static 'envelope.png' %}"
+            alt="Envelope"
+            class="mx-auto w-[310px] rotate-[-4deg]"
+          >
+        </button>
+      </section>
+
+    <!-- Letter Modal -->
+    <div
+      id="letterModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 px-6"
+    >
+
+      <div
+        id="modalContent"
+        class="max-h-[80vh] w-full max-w-[360px] overflow-y-auto rounded-3xl bg-white p-6 shadow-xl"
+      >
+
+        <h3 class="font-script text-[32px] text-[#14213D]">
+          Dear Tessa,
+        </h3>
+
+        <div class="mt-4 space-y-4 text-[14px] leading-relaxed text-neutral-700">
+
+          <p>
+            Happy birthday yaaa, bub!
+          </p>
+
+          <p>
+            Thank you for being such an amazing person throughout this past year.
+          </p>
+
+          <p>
+            Aku mau bilang kalau aku saaAngaAAt bangga dengan semua hal yang sudah kamu lalui sejauh ini.
+          </p>
+
+          <p>
+            Semoga kamu diberi umur yang panjang, kesehatan, dan bertumbuh menjadi anak yang cerdas dan takut akan Tuhan.
+          </p>
+
+          <p>
+            Semoga tahun ini penuh kebahagiaan, berkat, dan semua hal baik yang kamu impikan!!
+          </p>
+
+          <p class="pt-4 text-right font-script text-[24px]">
+            With love,
+            <br>
+            Oscar
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+      <!-- Make a Wish -->
+      <section class="px-6 pt-28">
+        <h2 class="text-center font-script text-[32px] text-[#14213D]">
+          Lets Make A Wish!
+        </h2>
+
+        <div class="relative mx-auto mt-3 w-[360x] max-w-full">
+
+          <!-- Hidden Message -->
+          <p
+            id="wishMessage"
+            class="mt-2 text-center text-[16px] text-[#DB682A] opacity-0 transition-all duration-700"
+          >
+            Semoga semua wish-nya tercapai bub!
+          </p>
+
+          <!-- Cake -->
+          <img
+            src="{% static 'cake.png' %}"
+            alt="Birthday Cake"
+            class="w-full scale-125"
+          >
+
+          <!-- Flame -->
+          <button
+            id="flameButton"
+            class="absolute left-1/2 top-[34px] -translate-x-1/2 transition-all duration-500"
+          >
+            <img
+              id="flame"
+              src="{% static 'flame.png' %}"
+              alt="Flame"
+              class="w-[100px]"
+            >
+          </button>
+          
+          <p class="text-center text-[18px] leading-relaxed text-black font-mediun">
+            Setelah make a wish, klik lilinnya yaa (ceritanya tiup lilin ala ala WKWKWK)
+          </p>
+        </div>
+      </section>
+
+      <!-- GROWTH -->
+      <section class="pt-28">
+
+        <h2 class="px-6 font-script text-[30px] text-[#14213D]">
+          Look How Far You've Come, Dear!
+        </h2>
+
+        <p class="mt-2 px-6 text-[16px] text-neutral-600">
+          Klik fotonya yaaah bub
+        </p>
+
+        <div class="no-scrollbar mt-6 flex gap-4 overflow-x-auto px-6 pb-4">
+
+          <!-- CARD 1 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'daftar.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Menuju PTN
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Satu tahun yang lalu, tessa lagi berjuang untuk naik level ke jenjang perkuliahan. Di masa ini, rasa semangat, pantang menyerah, dan kesabaran diuji banget yaa huhuu
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 2 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'ngajar.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Ngajar Adik-adik
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Di masa-masa yang menantang, tessa bocil kicik yang hebat ini menyempatkan untuk pelayanan dengan mengajar adik-adik, keren bangettt! ini foto ngajar terakhir karena setelahnya tessa harus berangkat ke semarang
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 3 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'gambir.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Cus, Berangkat ke Semarang!
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Ini.. jadi.. pertama kali aku dan tessa LDR. Waktu itu tessa berangkat diantar keluarga ke gambir. Sedih sekali huhu. Eh btw, di momen ini, tessa masih ditemenin mamanya di semarang, soalnya dia masih bayik guys
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 4 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'almet.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Akhirnya dapat almet!
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  YAAYY, akhirnya tessa dapat almet. ini foto tessa setelah dapet almet di depan fakultas tercinta, FSM!!! kek udah gede ya guys, udah ga bayik lagi gitu
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 5 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'paragon.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  WOOOWWW PARAGON GUYS
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Setelah dapat almet keren, ada yang gak kalah keren, YESS jaket paragon! keren banget yaa guys, tessa bertumbuh jauh sekali, sekarang jadi awardee paragon woe!
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 6 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'panit.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Panit 24/7
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Anaknya emang rajin eksplor yahh guys, salut sekali sihh. Ini loh liat, tiap bulan ada aja panit yang diikutin! sangat amat aktif ya beliau ini
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- CARD 7 -->
+          <div class="flip-card shrink-0 cursor-pointer">
+            <div class="flip-card-inner">
+
+              <div class="flip-card-front">
+                <img
+                  src="{% static 'narsum.jpeg' %}"
+                  class="h-full w-full object-cover"
+                >
+              </div>
+
+              <div class="flip-card-back bg-white p-5 shadow-sm">
+                <h3 class="font-semibold text-[#14213D] text-[20px]">
+                  Aku mau jadi narsum dong kack
+                </h3>
+
+                <p class="mt-3 text-[14px] leading-relaxed">
+                  Sangking kerennyah beliau, sampe diundang jadi narsum acara beasiswa coooyy, gacor bener yee. Terima kasih Tuhan untuk kesempatan inii. Aku bangga sekali padamu, Tessa!
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Di Depannya -->
+      <section class="px-6 pt-20">
+        <h2 class="text-center font-script text-[28px] text-[#14213D]">
+          Hmm, itu kan setahun kemarin. Kira-kira tahun ini akan ada apa ya?
+        </h2>
+
+        <div class="relative mx-auto mt-3 w-[360x] max-w-full">
+          <!-- Cake -->
+          <img
+            src="{% static 'bingung.png' %}"
+            alt="Birthday Cake"
+            class="w-full scale-125"
+          >
+          
+          <p class="text-center text-[16px] leading-relaxed text-black font-mediun">
+            Well, tak ada yang tauu akan hari esok. Namun, satu hal yang pasti, Tuhan pasti selalu menyertai. Sooo, selamat dan semangat menjalani usia yang baru yaa bub!
+          </p>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="mt-24 flex items-end justify-between border-t border-black/5 bg-white/50 px-6 py-4 backdrop-blur-sm">
+        <p class="font-script text-[24px] text-black">
+          tessa's bday
+        </p>
+
+        <p class="text-right text-[12px] leading-tight text-neutral-400">
+          made w/ love by:<br>
+          <span class="text-[14px] font-semibold text-neutral-700">
+            Ur Dearest Boyfie
+          </span>
+        </p>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    const flameButton = document.getElementById("flameButton");
+    const flame = document.getElementById("flame");
+    const wishMessage = document.getElementById("wishMessage");
+
+    flameButton.addEventListener("click", () => {
+
+      flame.classList.add(
+        "scale-0",
+        "opacity-0",
+        "rotate-12"
+      );
+
+      setTimeout(() => {
+        wishMessage.classList.remove("opacity-0");
+      }, 500);
+
+    });
+
+    window.addEventListener("load", () => {
+      const shouldPlay = sessionStorage.getItem("playMusic");
+
+      if (shouldPlay) {
+          const music = document.getElementById("bgMusic");
+
+          music.play().catch(err => {
+              console.log("Autoplay blocked", err);
+          });
+      }
+    });
+
+    const envelope = document.getElementById("openEnvelope");
+    const modal = document.getElementById("letterModal");
+    const modalContent = document.getElementById("modalContent");
+
+    const envelopeImage = document.getElementById("envelopeImage");
+
+    envelope.addEventListener("click", () => {
+      envelopeImage.classList.remove("envelope-float");
+      envelopeImage.classList.add("envelope-opened");
+
+      setTimeout(() => {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex", "modal-show");
+        modalContent.classList.add("modal-card-show");
+
+        setTimeout(() => {
+          envelopeImage.classList.remove("envelope-opened");
+          envelopeImage.classList.add("envelope-float");
+        }, 300);
+      }, 450);
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (!modalContent.contains(e.target)) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex", "modal-show");
+        modalContent.classList.remove("modal-card-show");
+      }
+    });
+
+    document.querySelectorAll(".flip-card").forEach(card => {
+      card.addEventListener("click", () => {
+        card.classList.toggle("flipped");
+      });
+    });
+  </script>
+
+  <audio id="bgMusic" loop>
+    <source src="{% static 'music/birthday.mp3' %}" type="audio/mpeg">
+  </audio>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{% load static %}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bad+Script&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+            script: ['Bad Script', 'cursive'],
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body id="page" class="bg-neutral-100 font-poppins">
+  <main class="mx-auto min-h-screen w-full max-w-[430px] overflow-hidden bg-white">
+
+    <section class="relative min-h-screen overflow-hidden">
+
+      <!-- Background image -->
+      <img
+        src="{% static 'cover.jpeg' %}"
+        alt=""
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+
+      <!-- Overlay -->
+      <div class="absolute inset-0 bg-black/45"></div>
+
+        <!-- 12 June -->
+        <div class="absolute right-8 top-9 z-10 text-right text-white">
+            <p class="text-[32px] leading-none">12</p>
+            <p class="mt-1 text-[14px]">June</p>
+        </div>
+
+        <!-- content bawah -->
+        <div class="absolute bottom-[72px] left-0 right-0 z-10 px-8 text-white">
+            <h1 id="typeBirthday" class="font-script text-[28px] leading-tight flex justify-center"></h1>
+
+            <h2 id="typeName" class="text-[32px] font-regular tracking-[0.12em] flex justify-center"></h2>
+
+            <p id="giftText" class="mt-10 text-[14px] text-[#F0F0F0] flex justify-center opacity-0 transition-all duration-1000">
+                A small gift, made with a lot of love.
+            </p>
+
+            <div id="openButton" class="mt-4 flex justify-center opacity-0 translate-y-4 transition-all duration-1000">
+            <a href="{% url 'main' %}" id="openLetter" class="rounded-lg bg-[#FFF9F6] px-7 py-2 text-[14px] font-medium text-[#842E00]">
+                Open Letter
+            </a>
+            </div>
+        </div>
+    </section>
+  </main>
+
+  <script>
+    function typeText(elementId, text, speed = 60, callback = null) {
+        const element = document.getElementById(elementId);
+        let index = 0;
+
+        function typing() {
+        if (index < text.length) {
+            element.textContent += text.charAt(index);
+            index++;
+            setTimeout(typing, speed);
+        } else if (callback) {
+            callback();
+        }
+        }
+
+        typing();
+    }
+
+    function fadeInElements() {
+        const giftText = document.getElementById("giftText");
+        const openButton = document.getElementById("openButton");
+
+        giftText.classList.remove("opacity-0");
+
+        setTimeout(() => {
+        openButton.classList.remove("opacity-0", "translate-y-4");
+        }, 300);
+    }
+
+    window.addEventListener("load", () => {
+        typeText("typeBirthday", "Happy Birthday", 60, () => {
+        setTimeout(() => {
+            typeText("typeName", "Tessalonika!", 60, () => {
+            setTimeout(fadeInElements, 400);
+            });
+        }, 300);
+        });
+    });
+
+    document.getElementById("openLetter").addEventListener("click", function(e) {
+        e.preventDefault();
+
+        const page = document.getElementById("page");
+
+        page.classList.add("animate-exit");
+
+        setTimeout(() => {
+            window.location.href = this.href;
+        }, 600);
+    });
+
+    document.getElementById("openLetter").addEventListener("click", function() {
+      sessionStorage.setItem("playMusic", "true");
+    });
+    </script>
+
+    <style>
+    .animate-exit {
+        animation: slideUpFade 1s ease forwards;
+    }
+
+    @keyframes slideUpFade {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-120px);
+        }
+    }
+    </style>
+</body>
